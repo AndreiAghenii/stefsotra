@@ -95,16 +95,25 @@ function stepVehicle() {
     '</div>';
 }
 
+// The products the fitment records name for the chosen vehicle, de-duplicated: one
+// product covers many OE numbers, and the customer wants the product, not the list.
+function fitHandles() {
+  var out = [];
+  fitmentHits().forEach(function (h) {
+    if (out.indexOf(h.handle) < 0) out.push(h.handle);
+  });
+  return out;
+}
+
+function fitProducts() {
+  return fitHandles().map(function (h) { return S.byHandle(h); }).filter(Boolean);
+}
+
 function fitNote() {
-  var hits = fitmentHits();
-  if (!hits.length) return '<p class="muted small hint">' + S.esc(S.t('veh.noExactShort')) + '</p>';
-  var byHandle = {};
-  hits.forEach(function (h) { (byHandle[h.handle] = byHandle[h.handle] || []).push(h); });
+  var ps = fitProducts();
+  if (!ps.length) return '<p class="muted small hint">' + S.esc(S.t('veh.noExactShort')) + '</p>';
   return '<div class="note ok"><strong>' + S.esc(S.t('veh.exactOne')) + '</strong></div>' +
-    '<div class="grid">' + Object.keys(byHandle).map(function (h) {
-      var p = S.byHandle(h);
-      return p ? S.tile(p) : '';
-    }).join('') + '</div>';
+    '<div class="grid">' + ps.map(function (p) { return S.tile(p); }).join('') + '</div>';
 }
 
 function stepMeasure() {
@@ -158,11 +167,23 @@ function diagram() {
 }
 
 function stepResults() {
-  var list = matches();
+  // An exact-fit record is the best answer the shop has, and it was shown only on the
+  // picker step -- it disappeared the moment the customer pressed on to the screen
+  // where they actually choose. A Sprinter owner was shown the hose that fits their
+  // van, then handed 46 Camlock couplings instead. It belongs here, first, and the
+  // dimensional list below no longer repeats it.
+  var exact = fitProducts();
+  var fit = exact.map(function (p) { return p.handle; });
+  var list = matches().filter(function (r) { return fit.indexOf(r.p.handle) < 0; });
   return '<p class="crumb">' +
       (carLabel() ? S.esc(carLabel()) + ' · ' : '') +
       'Ø ' + V.id + ' mm' + (V.ang ? ' · ' + (V.ang === '0' ? S.esc(S.t('veh.straight')) : V.ang + '°') : '') +
       ' <button type="button" class="linkish" data-goto="2">' + S.esc(S.t('veh.change')) + '</button></p>' +
+    (exact.length
+      ? '<div class="note ok"><strong>' + S.esc(S.t('veh.exact')) + '</strong></div>' +
+        '<div class="grid">' + exact.map(function (p) { return S.tile(p); }).join('') + '</div>' +
+        (list.length ? '<h2 class="reshead">' + S.esc(S.t('veh.bySize')) + '</h2>' : '')
+      : '') +
     '<p class="muted small">' + S.esc(S.count(list.length)) + '</p>' +
     (list.length
       ? '<div class="grid">' + list.map(function (r) {

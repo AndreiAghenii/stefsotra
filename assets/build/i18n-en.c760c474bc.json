@@ -193,6 +193,7 @@
   "veh.step2sub": "Inside diameter and angle",
   "veh.skip": "Skip — I know the size",
   "veh.change": "Change",
+  "veh.bySize": "Matching by size",
   "veh.exactOne": "We hold an exact fit for this vehicle",
   "veh.noExactShort": "We have no fitment record for this vehicle — we match by size in step 2.",
   "veh.common": "Common sizes",
