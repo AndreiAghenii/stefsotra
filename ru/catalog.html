@@ -24,7 +24,7 @@
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/build/app.939a91bb65.css">
+<link rel="stylesheet" href="/assets/build/app.1ab46a6d80.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://www.stefsotra.md/ru/"},{"@type":"ListItem","position":2,"name":"Каталог","item":"https://www.stefsotra.md/ru/catalog.html"}]}</script>
 </head>
 <body>
@@ -37,24 +37,32 @@
 <main id="main">
   <div class="wrap">
     <h1 id="h1">Каталог</h1>
+    <!-- On a phone the filter panel was 930px of controls between the heading and the
+         first product: you scrolled almost two screens to reach the catalogue itself.
+         It folds behind this button below 900px, where the two columns stack. The
+         button is in the markup rather than built by JavaScript so it cannot arrive
+         late, and it is hidden on desktop, where both columns fit side by side. -->
+    <button type="button" class="filtoggle" id="filtoggle"
+            aria-expanded="false" aria-controls="filters" data-t="cat.filters">Фильтры</button>
     <div class="layout">
-      <aside class="filters">
+      <aside class="filters" id="filters">
         <h2 id="fh">&nbsp;</h2>
         <div class="field">
-          <label data-t="cat.search">&nbsp;</label>
-          <input type="text" id="q" data-t-ph="cat.search">
+          <!-- the long form of this string is the placeholder; the label says it short -->
+          <label for="q" data-t="nav.search">Поиск</label>
+          <input type="text" id="q" data-t-ph="cat.search" placeholder="Поиск по товарам, размерам, артикулу…">
         </div>
         <div class="field">
-          <label data-t="prod.category">&nbsp;</label>
+          <label for="cat" data-t="prod.category">Категория</label>
           <select id="cat"></select>
         </div>
         <div id="facets"></div>
-        <button class="btn ghost" id="clear" style="width:100%" data-t="cat.clear">&nbsp;</button>
+        <button class="btn ghost" id="clear" style="width:100%" data-t="cat.clear" hidden>Сбросить фильтры</button>
       </aside>
-      <section>
+      <section class="jsfill">
         <div class="listbar">
           <p class="muted small" id="count"></p>
-          <label class="sortwrap"><span data-t="cat.sort">&nbsp;</span>
+          <label class="sortwrap"><span data-t="cat.sort">Сортировка</span>
             <select id="sort"></select></label>
         </div>
         <div id="active" class="chips"></div>
@@ -176,6 +184,16 @@ S.load(['catalogue']).then(function () {
     dropFacets();               // last category's facets do not apply to this one
     render();
   });
+  // the phone filter panel
+  (function () {
+    var tog = document.getElementById('filtoggle'), panel = document.getElementById('filters');
+    tog.addEventListener('click', function () {
+      var open = !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      tog.setAttribute('aria-expanded', String(open));
+    });
+  })();
+
   document.getElementById('clear').addEventListener('click', function () {
     Q = { q: '', cat: '', group: '', sort: '' };
     document.getElementById('cat').value = '';
@@ -324,6 +342,13 @@ function activeChips(shown) {
     }
   });
   if (Q.q) on.push(['q', '“' + Q.q + '”']);
+
+  // Nothing to clear until a filter is on, and the button sat at the top of an empty
+  // sidebar on first paint only to be carried 600px down it once the facets arrived.
+  document.getElementById('clear').hidden = !on.length;
+  var tog = document.getElementById('filtoggle');
+  tog.textContent = on.length ? S.t('cat.filters') + ' (' + on.length + ')' : S.t('cat.filters');
+  tog.classList.toggle('on', !!on.length);
 
   var box = document.getElementById('active');
   box.innerHTML = on.length
