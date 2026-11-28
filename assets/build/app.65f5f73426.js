@@ -304,7 +304,7 @@
       '<svg class="phart" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" ' +
       'stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">' +
       (PH_ART[p.group] || PH_ART.other) + '</svg>' +
-      '<span class="phname">' + S.esc(p.title) + '</span>' +
+      '<span class="phname">' + S.esc(S.name(p)) + '</span>' +
       '<span class="phnote">' + S.esc(S.t('ph.none')) + '</span></div>';
   };
 

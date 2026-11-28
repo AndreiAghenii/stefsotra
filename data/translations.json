@@ -96,9 +96,9 @@
  },
  "bearway-tires": {
   "title": {
-   "en": "BEARWAY TIRES",
-   "ro": "BEARWAY Anvelope",
-   "ru": "BEARWAY Шины"
+   "en": "BEARWAY Tires",
+   "ro": "Anvelope BEARWAY",
+   "ru": "Шины BEARWAY"
   },
   "title_src": "c8db9ce3780f987089075e62c0d3ae9d5c2cef7c"
  },
@@ -260,7 +260,7 @@
   },
   "body_src": "142f075e36185d1e75e68d608312322ab6667f47",
   "title": {
-   "en": "CAMLOCK TYPE A",
+   "en": "Camlock Type A",
    "ro": "Camlock tip A",
    "ru": "Camlock тип A"
   },
@@ -273,7 +273,7 @@
   },
   "body_src": "d5b8c2738ced0c07bcf2094c9bf70ce2067d6bbd",
   "title": {
-   "en": "CAMLOCK TYPE B",
+   "en": "Camlock Type B",
    "ro": "Camlock tip B",
    "ru": "Camlock тип B"
   },
@@ -286,7 +286,7 @@
   },
   "body_src": "fe2249ddd2ccdc1a36b543337e5de98befe97798",
   "title": {
-   "en": "CAMLOCK TYPE C",
+   "en": "Camlock Type C",
    "ro": "Camlock tip C",
    "ru": "Camlock тип C"
   },
@@ -299,7 +299,7 @@
   },
   "body_src": "eee681430bf98c063aa0711d828155396392026c",
   "title": {
-   "en": "CAMLOCK TYPE D",
+   "en": "Camlock Type D",
    "ro": "Camlock tip D",
    "ru": "Camlock тип D"
   },
@@ -312,7 +312,7 @@
   },
   "body_src": "0881b84f2d6d1eaa7f03818e0d7926831147cdbf",
   "title": {
-   "en": "CAMLOCK TYPE DC",
+   "en": "Camlock Type DC",
    "ro": "Camlock tip DC",
    "ru": "Camlock тип DC"
   },
@@ -325,7 +325,7 @@
   },
   "body_src": "8a6672eaa48adbe29cd23a5828d46fbfdf221fb3",
   "title": {
-   "en": "CAMLOCK TYPE DP",
+   "en": "Camlock Type DP",
    "ro": "Camlock tip DP",
    "ru": "Camlock тип DP"
   },
@@ -338,7 +338,7 @@
   },
   "body_src": "47499b6691337b7cb2ba8835512c02c1084c88e9",
   "title": {
-   "en": "CAMLOCK TYPE E",
+   "en": "Camlock Type E",
    "ro": "Camlock tip E",
    "ru": "Camlock тип E"
   },
@@ -351,7 +351,7 @@
   },
   "body_src": "61805160d80b67b04959ca55690898a54b3351c6",
   "title": {
-   "en": "CAMLOCK TYPE F",
+   "en": "Camlock Type F",
    "ro": "Camlock tip F",
    "ru": "Camlock тип F"
   },
@@ -420,9 +420,9 @@
   },
   "body_src": "7efea71bb85c8db2c155393856aeacb92589c6fe",
   "title": {
-   "en": "Silicone Corrugated Hose L700mm",
-   "ro": "Furtun gofrat din silicon L700mm",
-   "ru": "Силиконовый гофрированный патрубок L700mm"
+   "en": "Silicone Corrugated Hose L700 mm",
+   "ro": "Furtun gofrat din silicon L700 mm",
+   "ru": "Силиконовый гофрированный патрубок L700 mm"
   },
   "title_src": "5e377dba34170a85c42fce1f7faaed355f315872"
  },
@@ -640,15 +640,15 @@
   "title": {
    "en": "Graphite-filled caprolon",
    "ro": "Caprolon grafitat",
-   "ru": "КАПРАЛОН ГРАФИТОНАПОЛНЕННЫЙ"
+   "ru": "Капралон графитонаполненный"
   },
   "title_src": "2b5503a90e18fb199329b0d5c9fb6f28015964ab"
  },
  "kenda-klever-m-t-tires": {
   "title": {
-   "en": "KENDA KLEVER M/T TIRES",
-   "ro": "KENDA KLEVER M/T Anvelope",
-   "ru": "KENDA KLEVER M/T Шины"
+   "en": "KENDA Klever M/T Tires",
+   "ro": "Anvelope KENDA Klever M/T",
+   "ru": "Шины KENDA Klever M/T"
   },
   "title_src": "609d9b656de8dc89b4dbe07309a261f5ff6c8137"
  },
@@ -767,17 +767,17 @@
  },
  "polipropilen-listovoy-5-mm-10-mm-15mm-20mm-25mm-30mm-40mm-50mm-60mm-70mm-listy-1000kh2000-mm-tvyordost-75": {
   "title": {
-   "en": "Polypropylene sheet 5 mm.10 mm.15mm.20mm.25mm.30mm.40mm.50mm.60mm.70mm Sheets 1000×2000 mm.Hardness 75+/",
-   "ro": "Polipropilenă în foi 5 mm.10 mm.15mm.20mm.25mm.30mm.40mm.50mm.60mm.70mm Foi 1000×2000 mm.Duritate 75+/",
-   "ru": "ПОЛИПРОПИЛЕН ЛИСТОВОЙ 5 ММ.10 ММ.15ММ.20ММ.25ММ.30ММ.40ММ.50ММ.60ММ.70ММ ЛИСТЫ 1000Х2000 ММ.ТВЁРДОСТЬ 75+/"
+   "en": "Polypropylene sheet 5, 10, 15, 20, 25, 30, 40, 50, 60, 70 mm. Sheets 1000×2000 mm",
+   "ro": "Polipropilenă în foi de 5, 10, 15, 20, 25, 30, 40, 50, 60, 70 mm. Foi 1000×2000 mm",
+   "ru": "Полипропилен листовой 5, 10, 15, 20, 25, 30, 40, 50, 60, 70 мм. Листы 1000×2000 мм"
   },
   "title_src": "751d4fcadaffad8f1258eb9f9333c201a60ac434"
  },
  "poluretan-v-sterzhnyakh-20-mm-30-mm-40-mm-50-mm-60-mm-70-mm-80-mm-90-mm-100mm": {
   "title": {
-   "en": "Polyurethane rod 20 mm.30 mm.40 mm.50 mm.60 mm.70 mm.80 mm.90 mm.100mm.",
-   "ro": "Poliuretan în bare 20 mm.30 mm.40 mm.50 mm.60 mm.70 mm.80 mm.90 mm.100mm.",
-   "ru": "ПОЛУРЕТАН В СТЕРЖНЯХ 20 ММ.30 ММ.40 ММ.50 ММ.60 ММ.70 ММ.80 ММ.90 ММ.100ММ."
+   "en": "Polyurethane rod 20, 30, 40, 50, 60, 70, 80, 90, 100 mm",
+   "ro": "Poliuretan în bare de 20, 30, 40, 50, 60, 70, 80, 90, 100 mm",
+   "ru": "Полиуретан в стержнях 20, 30, 40, 50, 60, 70, 80, 90, 100 мм"
   },
   "title_src": "4b3a5cd62708c32a9966ee3b9018716ee0eb772b"
  },
@@ -921,9 +921,9 @@
   },
   "body_src": "0162ae9c5b286271b5a0e1d1c635982f27b3d8a4",
   "title": {
-   "en": "Silicone 90° Elbow Hose L102*102mm",
-   "ro": "Furtun cot din silicon 90° L102*102mm",
-   "ru": "Силиконовый патрубок-колено 90° L102*102mm"
+   "en": "Silicone 90° Elbow Hose L102×102 mm",
+   "ro": "Furtun cot din silicon 90° L102×102 mm",
+   "ru": "Силиконовый патрубок-колено 90° L102×102 mm"
   },
   "title_src": "4835887fbbcbddec95dc6493b61d6be5a8480f90"
  },
@@ -947,9 +947,9 @@
   },
   "body_src": "02d56bfb7dbabb2064167f4929ab618537c51412",
   "title": {
-   "en": "Silicone Elbow Hose with Transition 90° L102*102mm",
-   "ro": "Furtun cot din silicon cu reducție 90° L102*102mm",
-   "ru": "Силиконовый патрубок-колено с переходом 90° L102*102mm"
+   "en": "Silicone Elbow Hose with Transition 90° L102×102 mm",
+   "ro": "Furtun cot din silicon cu reducție 90° L102×102 mm",
+   "ru": "Силиконовый патрубок-колено с переходом 90° L102×102 mm"
   },
   "title_src": "d8ea5157da63c6e6ac1f6d1650ae7b5e71b6534d"
  },
@@ -960,9 +960,9 @@
   },
   "body_src": "da49f0c03d21f8125fba60c282619714c4ab6aed",
   "title": {
-   "en": "Silicone 135° Elbow Hose L102*102mm",
-   "ro": "Furtun cot din silicon 135° L102*102mm",
-   "ru": "Силиконовый патрубок-колено 135° L102*102mm"
+   "en": "Silicone 135° Elbow Hose L102×102 mm",
+   "ro": "Furtun cot din silicon 135° L102×102 mm",
+   "ru": "Силиконовый патрубок-колено 135° L102×102 mm"
   },
   "title_src": "68250efa4c14971c20e44ff5f3ef79fc14d959eb"
  },
@@ -986,17 +986,17 @@
   },
   "body_src": "804e12e531c63188cd31d55d6376acce5c7cffec",
   "title": {
-   "en": "Silicone Straight Hose L1000mm",
-   "ro": "Furtun drept din silicon L1000mm",
-   "ru": "Силиконовый прямой патрубок L1000mm"
+   "en": "Silicone Straight Hose L1000 mm",
+   "ro": "Furtun drept din silicon L1000 mm",
+   "ru": "Силиконовый прямой патрубок L1000 mm"
   },
   "title_src": "4fc79a82cd0892b0ebb81082f3ff741eb608568f"
  },
  "silikonovyy-shnur-5-mm-10-mm-15-mm-20-mm": {
   "title": {
-   "en": "Silicone cord 5 mm.10 mm.15 mm.20 mm",
-   "ro": "Șnur din silicon 5 mm.10 mm.15 mm.20 mm",
-   "ru": "СИЛИКОНОВЫЙ ШНУР 5 ММ.10 ММ.15 ММ.20 ММ"
+   "en": "Silicone cord 5, 10, 15, 20 mm",
+   "ro": "Șnur din silicon 5, 10, 15, 20 mm",
+   "ru": "Силиконовый шнур 5, 10, 15, 20 мм"
   },
   "title_src": "cfba4e7e192ebf42ae20ab0c8b088045a810abd1"
  },
@@ -1130,9 +1130,9 @@
   },
   "body_src": "d8f23f7540fe1730bcde03eafd6094d01d7a43ef",
   "title": {
-   "en": "Silicone Elbow Hose with Transition 45° L102*102mm",
-   "ro": "Furtun cot din silicon cu reducție 45° L102*102mm",
-   "ru": "Силиконовый патрубок-колено с переходом 45° L102*102mm"
+   "en": "Silicone Elbow Hose with Transition 45° L102×102 mm",
+   "ro": "Furtun cot din silicon cu reducție 45° L102×102 mm",
+   "ru": "Силиконовый патрубок-колено с переходом 45° L102×102 mm"
   },
   "title_src": "f206778eac036ea72e7d20d1db71b062093f2583"
  },
@@ -1146,9 +1146,9 @@
  },
  "tekstolit-v-listakh2-mm-3-mm-4-mm-5-mm-6-mm-7-mm-10-mm-12-mm-15-mm-20-mm-30-mm-razmer-lista-1000kh2000-mm": {
   "title": {
-   "en": "Textolite sheets 2 mm.3 mm.4 mm.5 mm.6 mm.7 mm.10 mm.12 mm.15 mm.20 mm.30 mm. Sheet size 1000×2000 mm",
-   "ro": "Textolit în foi 2 mm.3 mm.4 mm.5 mm.6 mm.7 mm.10 mm.12 mm.15 mm.20 mm.30 mm. Dimensiune foaie 1000×2000 mm",
-   "ru": "TEXTOLITH ТЕКСТОЛИТ В ЛИСТАХ2 ММ.3 ММ.4 ММ.5 ММ.6 ММ.7 ММ.10 ММ.12 ММ.15 ММ.20 ММ.30 ММ. РАЗМЕР ЛИСТА 1000Х2000 ММ"
+   "en": "Textolite sheets 2, 3, 4, 5, 6, 7, 10, 12, 15, 20, 30 mm. Sheet size 1000×2000 mm",
+   "ro": "Textolit în foi de 2, 3, 4, 5, 6, 7, 10, 12, 15, 20, 30 mm. Dimensiune foaie 1000×2000 mm",
+   "ru": "Текстолит в листах 2, 3, 4, 5, 6, 7, 10, 12, 15, 20, 30 мм. Размер листа 1000×2000 мм"
   },
   "title_src": "da7b9f2f645254a1e62df06b823b68561a515447"
  },

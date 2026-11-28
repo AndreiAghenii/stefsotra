@@ -1013,7 +1013,7 @@ def placeholder(lang, prod):
             'fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" '
             'stroke-linecap="round">%s</svg><span class="phname">%s</span>'
             '<span class="phnote">%s</span></div>'
-            % (art, e(prod['title']), e(t(lang, 'ph.none'))))
+            % (art, e(name(lang, prod)), e(t(lang, 'ph.none'))))
 
 
 # The manufacturer copy is Shopify's, and some of it was pasted out of a Word document:
