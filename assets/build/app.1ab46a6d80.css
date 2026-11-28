@@ -800,3 +800,28 @@ details.desc.orig > *:not(summary) { margin-bottom: 14px; }
   border-radius: 0 0 var(--radius) 0; font-weight: 600; text-decoration: none;
 }
 .skip:focus { left: 0; }
+
+/* The catalogue and the search results are drawn by JavaScript into an empty box, so
+   the footer was painted a third of the way up the screen and then shoved below the
+   results a tenth of a second later. That is a layout shift of 0.19-0.27 on the two
+   pages people actually browse, where Google counts anything above 0.1 as poor.
+   Holding the box open to the bottom of the screen means the footer never starts
+   somewhere it cannot stay. 150px is less than the height of the chrome above the box
+   on every screen size, so the reservation always reaches past the fold. */
+.jsfill { min-height: calc(100vh - 150px); }
+
+/* the phone filter panel: a disclosure below 900px, the ordinary sidebar above it */
+.filtoggle { display: none; }
+@media (max-width: 900px) {
+  .filtoggle {
+    display: block; width: 100%; margin: 0 0 14px; padding: 12px 16px; min-height: 44px;
+    font: 600 .95rem/1 inherit; text-align: left; cursor: pointer;
+    background: var(--bg-2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .filtoggle::after { content: ' \25BE'; float: right; }
+  .filtoggle[aria-expanded="true"]::after { content: ' \25B4'; }
+  .filtoggle.on { border-color: var(--brand); color: var(--brand); }
+  .filters { display: none; }
+  .filters.open { display: block; margin-bottom: 20px; }
+}

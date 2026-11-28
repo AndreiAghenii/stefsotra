@@ -2102,8 +2102,8 @@ TOOLS = {
     'search.html': {
         # The only page that needs assistant.js up front: its query parser lives there.
         'current': '', 'index': False, 'h1': 'srch.h1', 'ai': True,
-        'seed': {'<div class="wrap" id="root"></div>':
-                 '<div class="wrap" id="root"><h1>%(h1)s</h1><p class="lead">%(lead)s</p></div>'},
+        'seed': {'<div class="wrap jsfill" id="root"></div>':
+                 '<div class="wrap jsfill" id="root"><h1>%(h1)s</h1><p class="lead">%(lead)s</p></div>'},
         'title': {'ro': 'Căutare | Stefsotra', 'ru': 'Поиск | Stefsotra',
                   'en': 'Search | Stefsotra'},
         'desc': {l: strip_tags(STR[l].get('srch.lead', '')) for l in LANGS}},
@@ -2114,6 +2114,36 @@ TOOLS = {
                   'en': 'Your request | Stefsotra'},
         'desc': {l: strip_tags(STR[l].get('cart.note', '')) for l in LANGS}},
 }
+
+
+
+# app.js walks [data-t] and [data-t-ph] on load and writes the translated string in.
+# Until it runs, the template ships "&nbsp;" -- so the catalogue's own field labels were
+# blank in the HTML, and arrived a moment after first paint. Two costs: a crawler and a
+# reader without JavaScript saw an unlabelled form, and the text landing late pushed the
+# controls below it down the page, which is a layout shift on the main browse page.
+#
+# The build knows every one of these strings, so it writes them in. app.js then sets the
+# same text on the same elements, so nothing on screen changes and nothing is duplicated.
+# Keys carrying a {placeholder} are left alone: those need values only the page has.
+_DT = re.compile(r'(<(\w+)\b[^>]*\bdata-t="([^"]+)"[^>]*>)&nbsp;(</\2>)')
+_DTPH = re.compile(r'<input\b[^>]*\bdata-t-ph="([^"]+)"[^>]*>')
+
+
+def fill_static_text(lang, markup):
+    def text(m):
+        v = STR[lang].get(m.group(3))
+        if not v or '{' in v:
+            return m.group(0)
+        return m.group(1) + e(v) + m.group(4)
+
+    def ph(m):
+        v = STR[lang].get(m.group(1))
+        if not v or '{' in v or 'placeholder=' in m.group(0):
+            return m.group(0)
+        return m.group(0)[:-1] + ' placeholder="%s">' % e(v)
+
+    return _DTPH.sub(ph, _DT.sub(text, markup))
 
 
 def build_tool(lang, filename):
@@ -2140,6 +2170,7 @@ def build_tool(lang, filename):
     # after both. Split at the first <script and the footer goes in the gap as well.
     cut = body.find('<script')
     markup, inline = (body[:cut], body[cut:]) if cut >= 0 else (body, '')
+    markup = fill_static_text(lang, markup)
 
     jsonld = [crumbs_ld(lang, [(t(lang, 'nav.home'), '/'), (title.split(' — ')[0].split(' | ')[0], path)])] \
         if spec['index'] else None
