@@ -193,6 +193,7 @@
   "veh.step2sub": "Diametru interior și unghi",
   "veh.skip": "Sari peste — știu dimensiunea",
   "veh.change": "Schimbă",
+  "veh.bySize": "Potrivite după dimensiune",
   "veh.exactOne": "Avem potrivire exactă pentru acest vehicul",
   "veh.noExactShort": "Nu avem fișă de potrivire pentru acest vehicul — alegem după dimensiune, la pasul 2.",
   "veh.common": "Dimensiuni frecvente",

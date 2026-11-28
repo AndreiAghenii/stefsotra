@@ -825,3 +825,5 @@ details.desc.orig > *:not(summary) { margin-bottom: 14px; }
   .filters { display: none; }
   .filters.open { display: block; margin-bottom: 20px; }
 }
+
+.reshead { margin: 26px 0 6px; font-size: 1.05rem; }
