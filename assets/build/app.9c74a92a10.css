@@ -7,7 +7,8 @@
 :root {
   --ink: #16191d;          /* body text, 15.8:1 on white */
   --ink-2: #545d67;        /* secondary text, 7.2:1 */
-  --ink-3: #838d97;        /* hints and captions, 4.6:1 */
+  --ink-3: #646f7a;        /* hints and captions: 5.1:1 on white, 4.9 on --bg-2, 4.6 on the
+                              wizard step tint -- the three grounds it is drawn on */
   --line: #e4e8ec;         /* hairlines, visible on white without banding */
   --bg: #ffffff;
   --bg-2: #f7f9fa;         /* panels: barely off-white so they read as raised, not grey */
@@ -132,7 +133,7 @@ nav.main a[aria-current], .menu-trigger[aria-current] { color: var(--brand); }
   border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
   font: 600 .72rem/1 inherit; padding: 7px 8px; text-transform: uppercase;
 }
-.langs button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.langs button[aria-current], .langs a[aria-current] { background: var(--brand); color: #fff; }
 .menu-btn {
   display: none; border: 1px solid var(--line); background: none; color: var(--ink);
   border-radius: var(--radius); padding: 7px 11px; cursor: pointer; font-size: 1rem;
@@ -585,7 +586,6 @@ footer.site { border-top: 1px solid var(--line); background: var(--bg-2); margin
   text-transform: uppercase; color: var(--ink-2);
 }
 .langs a:hover { text-decoration: none; color: var(--brand); }
-.langs a[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .tile-btn.added { background: var(--ok); border-color: var(--ok); }
 
 /* print: a customer printing a product page wants the specification, not the chrome */
@@ -827,3 +827,9 @@ details.desc.orig > *:not(summary) { margin-bottom: 14px; }
 }
 
 .reshead { margin: 26px 0 6px; font-size: 1.05rem; }
+
+/* A link sitting inside a sentence has to be tellable from the sentence by something
+   other than its colour (WCAG 1.4.1): the breadcrumb trail, the footer's own domain
+   and the odd link in a muted line were colour alone. */
+.crumb a, .foot-legal a, .muted a, .hours a { text-decoration: underline; }
+.crumb a:hover, .foot-legal a:hover, .muted a:hover { text-decoration: none; }

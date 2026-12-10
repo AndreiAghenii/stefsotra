@@ -443,8 +443,8 @@
   S.header = function (current) {
 
     var langs = LANGS.map(function (l) {
-      return '<button type="button" data-lang="' + l + '" aria-pressed="' +
-             (l === S.lang) + '">' + l + '</button>';
+      return '<button type="button" data-lang="' + l + '"' +
+             (l === S.lang ? ' aria-current="true"' : '') + '>' + l + '</button>';
     }).join('');
 
     var onCat = current === '/catalog.html';
@@ -466,7 +466,8 @@
           '<a href="' + S.url('/vehicle.html') + '"' + (current === '/vehicle.html' ? ' aria-current="page"' : '') +
             '>' + S.esc(S.t('nav.vehicle')) + '</a>' +
         '</nav>' +
-        '<form class="hsearch" action="' + S.url('/search.html') + '" method="get" role="search">' +
+        '<form class="hsearch" action="' + S.url('/search.html') + '" method="get" role="search"' +
+          ' aria-label="' + S.esc(S.t('nav.search')) + '">' +
           '<input type="search" name="q" aria-label="' + S.esc(S.t('nav.search')) + '" placeholder="' +
             S.esc(S.t('srch.ph')) + '">' +
           '<button type="submit" aria-label="' + S.esc(S.t('srch.go')) + '">⌕</button>' +
@@ -654,8 +655,8 @@
       }).join('');
 
     var langs = LANGS.map(function (l) {
-      return '<a href="' + S.langUrl(l) + '" data-lang="' + l + '" aria-pressed="' +
-             (l === S.lang) + '">' + l + '</a>';
+      return '<a href="' + S.langUrl(l) + '" data-lang="' + l + '"' +
+             (l === S.lang ? ' aria-current="true"' : '') + '>' + l + '</a>';
     }).join('');
 
     var c = S.contact();
@@ -667,11 +668,12 @@
           '<a class="logo" href="' + S.url('/') + '"><img src="/assets/img/logo-400.png" alt="STEFSOTRA" width="400" height="98"></a>' +
           '<button type="button" class="ai-x" id="drawerClose" aria-label="' + S.esc(S.t('nav.close')) + '">✕</button>' +
         '</header>' +
-        '<form class="drawer-search" action="' + S.url('/search.html') + '" method="get" role="search">' +
+        '<form class="drawer-search" action="' + S.url('/search.html') + '" method="get" role="search"' +
+          ' aria-label="' + S.esc(S.t('a11y.searchMenu')) + '">' +
           '<input type="search" name="q" placeholder="' + S.esc(S.t('srch.ph')) + '" aria-label="' + S.esc(S.t('srch.go')) + '">' +
           '<button class="btn" type="submit">' + S.esc(S.t('srch.go')) + '</button>' +
         '</form>' +
-        '<nav class="drawer-body">' +
+        '<nav class="drawer-body" aria-label="' + S.esc(S.t('nav.menu')) + '">' +
           '<p class="dlabel">' + S.esc(S.t('nav.products')) + '</p>' + acc +
           '<p class="dlabel">' + S.esc(S.t('foot.company')) + '</p>' +
           '<div class="dlinks">' + pages + '</div>' +
