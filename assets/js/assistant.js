@@ -49,9 +49,12 @@
     'storz':           ['storz', 'шторц', 'сторц'],
     'guillemin':       ['guillemin', 'гиймен', 'гийемен'],
     'bauer':           ['bauer', 'бауэр'],
-    'tw-coupling':     ['tw', 'вб', 'мб'],
+    'tw-coupling':     ['tw', 'tankwagen', 'танкваген'],
     'clamp':           ['colier', 'coliere', 'хомут', 'хомуты', 'clamp'],
-    'gasket':          ['garnitur', 'прокладк', 'gasket'],
+    // No 'gasket' entry on purpose. Every coupling family has its own gasket, so
+    // "garnitura" names a concept across eight products in six categories, not the
+    // one-product `gasket` category -- claiming it showed one of the eight. The search
+    // key carries the word on all of them, so free text finds them all.
     'valve':           ['robinet', 'кран', 'клапан', 'valve', 'supap'],
     'pvc-hose':        ['pvc', 'пвх'],
     'sheet-material':  ['placa', 'plăci', 'foaie', 'лист', 'sheet', 'текстолит', 'паронит'],
@@ -109,18 +112,41 @@
   }
 
   S.parseQuery = function (raw) {
-    var q = ' ' + String(raw || '').toLowerCase().replace(/[,;]/g, ' ') + ' ';
+    // Folded, so the vocabularies below match a query typed without diacritics --
+    // "reductie", "placa", "snur" -- which is how it is nearly always typed here.
+    var q = ' ' + S.fold(raw).replace(/[,;]/g, ' ') + ' ';
     var out = { raw: raw, cat: '', grp: '', dia: 0, ang: '', mat: '', text: '' };
 
     // Category and material keywords are recorded and then removed from the query, so
     // they cannot come back as free text and filter out the very products they selected.
-    var rest = ' ' + String(raw || '').toLowerCase() + ' ';
+    var rest = ' ' + S.fold(raw) + ' ';
+    function atWordStart(hay, w) {
+      for (var i = hay.indexOf(w); i >= 0; i = hay.indexOf(w, i + 1)) {
+        if (!/[0-9a-z\u0400-\u04ff]/.test(hay.charAt(i - 1))) return true;
+      }
+      return false;
+    }
+    // Drop the whole word a stem claimed, not just the stem. Removing 'soedinen' from
+    // 'soedinenie' left 'ie' behind, which then scored every coupling in the shop
+    // equally and buried the one the thread code asked for.
+    function dropWords(hay, w) {
+      // A keyword with a space in it (' al ') is already delimited; take it out as it
+      // stands rather than treating it as one word.
+      if (w.indexOf(' ') >= 0) return hay.split(w).join(' ');
+      return hay.split(' ').filter(function (word) {
+        return word && word.indexOf(w) !== 0;
+      }).join(' ');
+    }
     function claim(map, field) {
       Object.keys(map).some(function (key) {
         return map[key].some(function (w) {
-          if (q.indexOf(w) >= 0) {
+          w = S.fold(w);
+          // Deliberately a prefix test, not a whole-word one: the vocabularies are
+          // stems ('garnitur', 'прокладк', 'etans') so they match every inflection.
+          // Anchoring the start is what stops 'rod' matching 'produs'.
+          if (atWordStart(q, w)) {
             out[field] = key;
-            rest = rest.split(w).join(' ');
+            rest = dropWords(rest, w);
             return true;
           }
         });
@@ -138,10 +164,18 @@
     // also mentions an angle in words -- "cot 90" is an elbow, not a 90 mm bore.
     var angled = ANGLE_HINT.some(function (w) { return q.indexOf(w) >= 0; });
     var nums = [];
-    q.replace(/(\d+(?:[.,]\d+)?)\s*(°|mm|мм|grade|градус|deg)?/g, function (_, n, unit) {
-      nums.push({ n: parseFloat(n.replace(',', '.')), unit: (unit || '').trim() });
-      return _;
-    });
+    q.replace(/(\d+(?:[.,]\d+)?)\s*(°|mm|мм|''|"|inch|tol|дю[йи]м|grade|градус|deg)?/g,
+      function (_, n, unit) {
+        n = parseFloat(n.replace(',', '.'));
+        unit = (unit || '').trim();
+        // The trade quotes coupling sizes in inches -- the shop's own example query is
+        // `camlock 2"` -- but the catalogue records bores in millimetres, so a bare 2
+        // was read as a 2 mm bore and matched nothing at all. 2" is 50.8 mm, which the
+        // +/-3 mm tolerance further down already reads as the 50 mm coupling.
+        if (/''|"|inch|tol|дю[йи]м/.test(unit)) n = Math.round(n * 254) / 10;
+        nums.push({ n: n, unit: unit });
+        return _;
+      });
     nums.forEach(function (x) {
       var isAngleUnit = /°|grad|градус|deg/.test(x.unit);
       var couldBeAngle = [45, 90, 135, 180].indexOf(x.n) >= 0;
@@ -156,7 +190,7 @@
 
     // whatever is left over is free text, matched against titles and SKUs
     out.text = translate(rest)
-      .replace(/\d+(?:[.,]\d+)?\s*(°|mm|мм|grade|градус|deg)?/g, ' ')
+      .replace(/\d+(?:[.,]\d+)?\s*(°|mm|мм|''|"|inch|tol|дю[йи]м|grade|градус|deg)?/g, ' ')
       .replace(/[-–*/]/g, ' ')
       .replace(/\s+/g, ' ').trim();
     return out;
@@ -192,8 +226,10 @@
 
   S.searchProducts = function (q) {
     var structured = !!(q.cat || q.grp || q.ang || q.mat || q.dia > 0);
-    var terms = (q.text || '').toLowerCase().split(/\s+/)
-                  .filter(function (t) { return t.length > 2; });
+    // S.terms has already dropped the units and the words that carry no meaning. Two
+    // letter words are kept deliberately: the thread codes VB, MB, VK and MK are the
+    // only thing telling fifteen TW couplings apart, and the old filter threw them out.
+    var terms = S.terms(q.text || '');
 
     var list = S.catalogue.products.filter(function (p) {
       if (q.cat && p.category !== q.cat) return false;
@@ -214,20 +250,14 @@
         if (!hit) return false;
       }
       // Leftover words rank results when the query already has a size or a category.
-      // As a hard filter they would empty the page whenever someone types a Romanian
-      // or Russian word that does not appear in an English product title.
-      p._score = terms.length ? terms.filter(function (t) { return hay(p).indexOf(t) >= 0; }).length : 0;
+      // As a hard filter they would empty the page whenever someone types a word the
+      // search key does not carry -- a model name, a brand, a typo.
+      p._score = terms.length
+        ? terms.filter(function (t) { return S.hasTerm(S.hay(p), t); }).length : 0;
       if (terms.length && !structured && !p._score) return false;
       return true;
     });
 
-    function hay(p) {
-      if (!p._hay) {
-        p._hay = (p.title + ' ' + p.category + ' ' + p.tags.join(' ') + ' ' +
-          p.variants.map(function (v) { return v.title + ' ' + v.sku; }).join(' ')).toLowerCase();
-      }
-      return p._hay;
-    }
     // word matches first, then closest diameter -- a 38 mm query must not lead with 41 mm
     function dist(p) {
       if (!(q.dia > 0)) return 0;

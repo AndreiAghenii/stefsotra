@@ -33,6 +33,7 @@ import datetime
 import hashlib
 import re
 import shutil
+import unicodedata
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2200,6 +2201,70 @@ def build_tool(lang, filename):
     return url
 
 
+SYNONYMS = {}
+_syn = os.path.join(DATA, 'search_synonyms.json')
+if os.path.exists(_syn):
+    with open(_syn, encoding='utf-8') as f:
+        SYNONYMS = json.load(f)
+
+
+def fold(s):
+    """Lowercase and strip the accents a buyer leaves off the keyboard.
+
+    Half the Romanian titles in the catalogue carry diacritics -- "Reducție",
+    "Garnitură", "Plăci" -- and almost nobody types them. Before this, "reductie"
+    matched none of the fifteen reducers and "garnitura" none of the six gaskets. The
+    Cyrillic fold is only the one pair Russian itself treats as optional.
+    """
+    s = s.lower().replace('\u0219', 's').replace('\u021b', 't').replace('\u0451', '\u0435')
+    s = unicodedata.normalize('NFD', s)
+    return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+
+
+def search_key(p):
+    """Everything one product can be searched by, folded and de-duplicated.
+
+    Built here rather than in the browser so the fold runs once per product per build
+    instead of once per keystroke, and so Romanian, Russian and English all reach the
+    same product: a Chisinau buyer switching languages mid-sentence is the normal case,
+    not the exception. The browser only has to fold the query.
+    """
+    parts = [p.get('title') or '']
+    for lang in LANGS:
+        parts.append(p.get('title_' + lang) or '')
+    cat, grp = p.get('category') or '', p.get('group') or ''
+    parts += [cat, grp]
+    # Category labels, but not group labels. A group label is too broad to search by:
+    # "Coliere si etansari" made every rubber cord a hit for "colier". Every generic
+    # word worth having out of those labels is in the grp synonyms instead.
+    for lang in LANGS:
+        if cat:
+            parts.append(t(lang, 'cat.' + cat))
+    parts += p.get('tags') or []
+    parts.append(SYNONYMS.get('cat', {}).get(cat, ''))
+    parts.append(SYNONYMS.get('grp', {}).get(grp, ''))
+    parts.append(SYNONYMS.get('handle', {}).get(p.get('handle') or '', ''))
+    attrs = p.get('attrs') or {}
+    # The angle too: the catalogue page has no angle parser, it just matches words, so
+    # without this "furtun silicon 38 mm 90 grade" found the elbows on the search page
+    # and nothing at all on the catalogue.
+    for k in ('material', 'thread', 'type', 'angle'):
+        if attrs.get(k):
+            parts.append(str(attrs[k]))
+    for v in p.get('variants') or []:
+        parts += [v.get('title') or '', v.get('sku') or '']
+        for k in ('material', 'thread'):
+            if (v.get('dims') or {}).get(k):
+                parts.append(str(v['dims'][k]))
+    seen, words = set(), []
+    for w in fold(' '.join(parts)).split():
+        w = w.strip('.,;:()[]{}"\'\u00b7\u2013\u2014')
+        if w and w not in seen:
+            seen.add(w)
+            words.append(w)
+    return ' '.join(words)
+
+
 def write_browser_catalogue():
     """The catalogue as the browser needs it, without the prose.
 
@@ -2228,8 +2293,19 @@ def write_browser_catalogue():
         ss = srcset_for(p['images'][0]) if p.get('images') else ''
         if ss:
             q['img_srcset'] = ss
+        # Precomputed search key -- see search_key(). The browser folds the query and
+        # looks in here, so a word in any of the three languages, a category name, a
+        # trade synonym or an SKU all find the product.
+        q['k'] = search_key(p)
         out.append(q)
     slim['products'] = out
+    # A synonym on a handle that no longer exists is dead weight nobody would notice,
+    # and a renamed handle silently loses its trade vocabulary. Fail instead.
+    known = {p['handle'] for p in CAT['products']}
+    stale = sorted(set(SYNONYMS.get('handle', {})) - known)
+    if stale:
+        raise SystemExit('data/search_synonyms.json: handle(s) not in the catalogue: '
+                         + ', '.join(stale))
     out = os.path.join(DATA, 'catalogue.json')
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(slim, f, ensure_ascii=False, separators=(',', ':'))

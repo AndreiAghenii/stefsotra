@@ -268,11 +268,10 @@ function render() {
     });
   });
   if (Q.q) {
-    var terms = Q.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var terms = S.terms(Q.q);
     list = list.filter(function (p) {
-      var hay = (S.name(p) + ' ' + p.title + ' ' + p.tags.join(' ') + ' ' +
-        p.variants.map(function (v) { return v.title + ' ' + v.sku; }).join(' ')).toLowerCase();
-      return terms.every(function (t) { return hay.indexOf(t) >= 0; });
+      var hay = S.hay(p);
+      return terms.every(function (t) { return S.hasTerm(hay, t); });
     });
   }
   list = sortList(list);
