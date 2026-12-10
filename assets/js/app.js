@@ -251,6 +251,64 @@
     }
   };
 
+  /* ------------------------------------------------------------------ search */
+
+  /* Fold a query the way build_static.py folded the search keys it is matched against:
+     lowercase, drop the Romanian diacritics almost nobody types, and treat the one
+     optional Cyrillic pair as optional. "reductie" has to reach "Reducție". The two
+     implementations have to agree -- see fold() in scripts/build_static.py. */
+  S.fold = function (s) {
+    s = String(s == null ? '' : s).toLowerCase()
+      .replace(/\u0219/g, 's').replace(/\u021b/g, 't').replace(/\u0451/g, '\u0435');
+    return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s;
+  };
+
+  /* Words that would match on nothing, or on everything. The units matter most: a
+     title writes its sizes as "50 mm" only sometimes, so requiring "mm" threw away
+     "furtun 38 mm" and "\u0448\u043b\u0430\u043d\u0433 38 \u043c\u043c" entirely. Dropping them here rather than in
+     one page's matcher is what keeps the catalogue and the search page in step. */
+  var STOP = {};
+  ('de la si cu in pe un nu al ai ca se mai ' +
+   '\u0438 \u0432 \u043d\u0430 \u043f\u043e \u0438\u0437 \u0437\u0430 \u043d\u0435 \u043e\u0442 \u0434\u043e \u0441\u043e \u043e\u0431 \u0442\u043e \u0435\u0435 \u0438\u0445 ' +
+   'of to in on at by is or an as no it we do the and for ' +
+   'mm cm bar buc set \u043c\u043c \u0441\u043c \u0448\u0442 \u0431\u0430\u0440 inch grad grade deg \u0433\u0440\u0430\u0434\u0443\u0441').split(' ')
+    .forEach(function (w) { STOP[w] = 1; });
+
+  // Folded query words worth matching on. Punctuation is dropped so `camlock 2"` and
+  // `colier 8-14` behave. A single letter is noise; a single digit is a size.
+  S.terms = function (text) {
+    return S.fold(text).split(/[^0-9a-z\u0400-\u04ff]+/).filter(function (t) {
+      if (!t || STOP[t]) return false;
+      return t.length > 1 || /[0-9]/.test(t);
+    });
+  };
+
+  /* One product's search key: every language's title, its category and group names in
+     all three, its tags, trade synonyms, variant titles and SKUs -- folded. Built at
+     build time into catalogue.json as `k`; the fallback keeps an older cached
+     catalogue searchable rather than silently matching nothing. */
+  /* Does this key carry that term? A long term matches anywhere, which is what lets a
+     stem reach every inflection and "38" reach "\u00d838-100". A two-letter term has to
+     start a word: the thread code "bk" sits inside "patrubki" and "trubka", so as a
+     substring it made the TW blind cap the thirty-ninth result for its own name. */
+  S.hasTerm = function (hay, t) {
+    if (t.length > 2) return hay.indexOf(t) >= 0;
+    for (var i = hay.indexOf(t); i >= 0; i = hay.indexOf(t, i + 1)) {
+      if (i === 0 || hay.charAt(i - 1) === ' ') return true;
+    }
+    return false;
+  };
+
+  S.hay = function (p) {
+    if (p._k == null) {
+      p._k = p.k || S.fold([p.title, p.title_ro, p.title_ru, p.title_en, p.category,
+        p.group, (p.tags || []).join(' '),
+        (p.variants || []).map(function (v) { return v.title + ' ' + v.sku; }).join(' ')
+      ].join(' '));
+    }
+    return p._k;
+  };
+
   /* ------------------------------------------------------------------ format */
 
   // Prices are whole Moldovan lei -- see MDL_PER_FEED_USD in build_catalogue.py for
@@ -591,8 +649,12 @@
     var mega = document.getElementById('mega');
     if (btn && mega) {
       var open = function (v) {
+        // Closing with focus still inside the panel would leave focus on nothing and
+        // send the next Tab back to the top of the page. Hand it to the trigger.
+        var inside = !v && mega.contains(document.activeElement);
         mega.hidden = !v;
         btn.setAttribute('aria-expanded', String(v));
+        if (inside) btn.focus();
       };
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -602,7 +664,25 @@
         if (!mega.hidden && !mega.contains(e.target)) open(false);
       });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') open(false);
+        if (e.key === 'Escape' && !mega.hidden) open(false);
+      });
+
+      /* The panel is a child of the header, not of the nav the button sits in, because
+         it is drawn full width -- so the tab order ran from the button through the
+         vehicle link, the search box and the basket before it ever reached the
+         twenty-four categories the button had just opened. Bridge the two ends
+         instead of moving the panel. */
+      btn.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || e.shiftKey || mega.hidden) return;
+        var first = mega.querySelector('a[href]');
+        if (first) { e.preventDefault(); first.focus(); }
+      });
+      mega.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || !e.shiftKey) return;
+        if (document.activeElement === mega.querySelector('a[href]')) {
+          e.preventDefault();
+          btn.focus();
+        }
       });
     }
 
@@ -663,7 +743,8 @@
 
     document.body.insertAdjacentHTML('beforeend',
       '<div class="drawer-back" id="drawerBack" hidden></div>' +
-      '<aside class="drawer" id="drawer" hidden aria-label="' + S.esc(S.t('nav.menu')) + '">' +
+      '<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true"' +
+        ' aria-label="' + S.esc(S.t('nav.menu')) + '">' +
         '<header>' +
           '<a class="logo" href="' + S.url('/') + '"><img src="/assets/img/logo-400.png" alt="STEFSOTRA" width="400" height="98"></a>' +
           '<button type="button" class="ai-x" id="drawerClose" aria-label="' + S.esc(S.t('nav.close')) + '">✕</button>' +
@@ -691,13 +772,40 @@
 
     var drawer = document.getElementById('drawer');
     var back = document.getElementById('drawerBack');
+    var lastFocus = null;
     function open(v) {
+      if (v) lastFocus = document.activeElement;
       drawer.hidden = !v;
       back.hidden = !v;
       document.body.classList.toggle('noscroll', v);
       btn.setAttribute('aria-expanded', String(v));
-      if (v) drawer.querySelector('input').focus();
+      if (v) {
+        drawer.querySelector('input').focus();
+      } else if (lastFocus && lastFocus.focus) {
+        // Back to the button that opened it, so closing the drawer does not send a
+        // keyboard user to the top of the page to find their place again.
+        lastFocus.focus();
+        lastFocus = null;
+      }
     }
+
+    /* The drawer covers the page and the page behind it does not scroll, but Tab still
+       walked straight out of it and on through a navigation nobody could see. Keep the
+       focus ring inside while it is open -- offsetParent skips the links folded away in
+       a closed <details>. */
+    drawer.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = [].slice.call(drawer.querySelectorAll(
+        'a[href],button:not([disabled]),input:not([disabled]),select,textarea,summary,' +
+        '[tabindex]:not([tabindex="-1"])'
+      )).filter(function (el) { return el.offsetParent !== null; });
+      if (!f.length) return;
+      var edge = e.shiftKey ? f[0] : f[f.length - 1];
+      if (document.activeElement === edge) {
+        e.preventDefault();
+        (e.shiftKey ? f[f.length - 1] : f[0]).focus();
+      }
+    });
     btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function () { open(drawer.hidden); });
     back.addEventListener('click', function () { open(false); });
