@@ -541,7 +541,10 @@ def announce_html(lang):
                         % (px, e(t(lang, 'biz.form'))))
     line = line.replace('{phone}', '<a href="tel:%s">%s</a>'
                         % (e(CONTACT['phone_href']), e(CONTACT['phone'])))
-    return '<div class="announce"><div class="wrap">%s</div></div>' % line
+    # <aside>, not <div>: it is the only thing on the page that sat outside every
+    # landmark, so a screen reader walking the landmarks never reached it.
+    return ('<aside class="announce" aria-label="%s"><div class="wrap">%s</div></aside>'
+            % (e(t(lang, 'a11y.notice')), line))
 
 
 def lang_links(lang, named=False):
@@ -553,8 +556,8 @@ def lang_links(lang, named=False):
     than reading it as English.
     """
     return ''.join(
-        '<a href="%s%s" data-lang="%s" hreflang="%s" lang="%s" aria-pressed="%s">%s</a>'
-        % (PREFIX[l], '{PATH}', l, l, l, 'true' if l == lang else 'false',
+        '<a href="%s%s" data-lang="%s" hreflang="%s" lang="%s"%s>%s</a>'
+        % (PREFIX[l], '{PATH}', l, l, l, ' aria-current="true"' if l == lang else '',
            e(t(l, 'lang.name')) if named else l)
         for l in LANGS)
 
@@ -594,23 +597,25 @@ def header_html(lang, current=''):
     return (
         '<header class="site"><div class="wrap bar">'
         '<a class="logo" href="%s/"><img src="/assets/img/logo-400.png" alt="STEFSOTRA" width="400" height="98"></a>'
-        '<nav class="main" id="mainnav">'
+        '<nav class="main" id="mainnav" aria-label="%s">'
         '<button type="button" class="menu-trigger" id="prodBtn" aria-expanded="false">%s<i></i></button>'
         '%s</nav>'
-        '<form class="hsearch" action="%s/search.html" method="get" role="search">'
+        '<form class="hsearch" action="%s/search.html" method="get" role="search" aria-label="%s">'
         '<input type="search" name="q" aria-label="%s" placeholder="%s">'
         '<button type="submit" aria-label="%s">⌕</button></form>'
         '<div class="bar-end">'
-        '<a class="iconbtn cartlink" href="%s/cart.html"><span aria-hidden="true">🛒</span>'
+        '<a class="iconbtn cartlink" href="%s/cart.html" aria-label="%s"><span aria-hidden="true">🛒</span>'
         '<span class="lbl">%s</span><span class="badge" data-cart-badge style="display:none">0</span></a>'
         '<div class="langs">%s</div>'
         '<button class="menu-btn" type="button" aria-label="%s">☰</button>'
         '</div></div>'
         '<div class="mega" id="mega" hidden><div class="wrap mega-in">%s</div></div>'
         '</header>\n'
-        % (px, e(t(lang, 'nav.products')), links, px,
+        % (px, e(t(lang, 'a11y.navMain')), e(t(lang, 'nav.products')), links,
+           px, e(t(lang, 'nav.search')),
            e(t(lang, 'nav.search')), e(t(lang, 'srch.ph')), e(t(lang, 'srch.go')),
-           px, e(t(lang, 'nav.cart')), langs, e(t(lang, 'nav.menu')), mega))
+           px, e(t(lang, 'nav.cart')), e(t(lang, 'nav.cart')),
+           langs, e(t(lang, 'nav.menu')), mega))
 
 
 def footer_html(lang, path):
@@ -1280,14 +1285,15 @@ def build_home(lang):
         '<p class="kicker">%s</p><h1>%s</h1><p class="lead">%s</p>'
         '<div class="hero-btns"><a class="btn" href="%s/catalog.html">%s</a>'
         '<a class="btn ghost" href="%s/vehicle.html">%s</a></div>'
-        '<form class="hero-search" action="%s/search.html" method="get" role="search">'
+        '<form class="hero-search" action="%s/search.html" method="get" role="search" aria-label="%s">'
         '<input type="search" name="q" placeholder="%s" aria-label="%s">'
         '<button class="btn" type="submit">%s</button></form>'
         '</div><div class="hero-art">%s</div></div></section>'
         % (e(t(lang, 'home.kicker')), e(t(lang, 'home.heroH1')),
            e(t(lang, 'home.heroSub', n=nd(lang, CAT['count']), v=nd(lang, variants))),
            px, e(t(lang, 'home.heroCta')), px, e(t(lang, 'home.heroAlt')),
-           px, e(t(lang, 'srch.ph')), e(t(lang, 'srch.go')), e(t(lang, 'srch.go')), art) +
+           px, e(t(lang, 'a11y.searchHero')),
+           e(t(lang, 'srch.ph')), e(t(lang, 'srch.go')), e(t(lang, 'srch.go')), art) +
 
         '<div class="trust"><div class="wrap trust-in">%s</div></div>'
         % ''.join('<div><span aria-hidden="true">✓</span>%s</div>' % e(t(lang, k))
