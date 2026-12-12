@@ -271,7 +271,8 @@
   ('de la si cu in pe un nu al ai ca se mai ' +
    '\u0438 \u0432 \u043d\u0430 \u043f\u043e \u0438\u0437 \u0437\u0430 \u043d\u0435 \u043e\u0442 \u0434\u043e \u0441\u043e \u043e\u0431 \u0442\u043e \u0435\u0435 \u0438\u0445 ' +
    'of to in on at by is or an as no it we do the and for ' +
-   'mm cm bar buc set \u043c\u043c \u0441\u043c \u0448\u0442 \u0431\u0430\u0440 inch grad grade deg \u0433\u0440\u0430\u0434\u0443\u0441').split(' ')
+   'mm cm bar buc set \u043c\u043c \u0441\u043c \u0448\u0442 \u0431\u0430\u0440 grad grade deg \u0433\u0440\u0430\u0434\u0443\u0441 ' +
+   'inch inches tol toli \u0434\u044e\u0438\u043c \u0434\u044e\u0439\u043c \u0434\u044e\u0439\u043c\u0430 \u0434\u044e\u0438\u043c\u0430').split(' ')
     .forEach(function (w) { STOP[w] = 1; });
 
   // Folded query words worth matching on. Punctuation is dropped so `camlock 2"` and
