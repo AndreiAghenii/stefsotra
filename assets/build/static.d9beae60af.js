@@ -164,14 +164,26 @@
             if (!r.ok) throw new Error(r.status);
             f.hidden = true; ok.hidden = false;
           }).catch(function () {
-            // The endpoint is unreachable or has nowhere to deliver: hand it to the
-            // mail client so the message still reaches the shop rather than vanishing.
+            // The endpoint is unreachable or has nowhere to deliver. This used to fire a
+            // mailto: and then show the success notice regardless -- so on a phone with
+            // no mail account the message vanished and the customer was told it had
+            // arrived. Hand it back instead, and do not claim it was sent.
             var lines = [];
             new FormData(f).forEach(function (v, k) {
               if (k !== 'form-name' && k !== 'company' && v) lines.push(k + ': ' + v);
             });
-            location.href = S.mailto(spec[2], lines.join('\n'));
-            f.hidden = true; ok.hidden = false;
+            var mount = document.getElementById(spec[0] + '-handoff');
+            if (!mount) {
+              mount = document.createElement('div');
+              mount.id = spec[0] + '-handoff';
+              f.parentNode.insertBefore(mount, f.nextSibling);
+            }
+            S.handoff(mount, {
+              head: S.t('form.handoffH'),
+              intro: S.t('form.handoffP'),
+              label: S.t('form.msgLabel')
+            }, spec[2], lines.join('\n'));
+            f.hidden = true;
           });
         });
       });

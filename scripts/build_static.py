@@ -708,7 +708,7 @@ def contact_js():
                json.dumps(
                    {k: CONTACT.get(k, '') for k in
                     ('email', 'phone', 'phone_href', 'phone2', 'phone2_href', 'address',
-                     'maps', 'review_url')},
+                     'maps', 'review_url', 'viber', 'whatsapp')},
                    ensure_ascii=False, separators=(',', ':'))))
 
 

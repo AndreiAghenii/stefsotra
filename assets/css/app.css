@@ -833,3 +833,29 @@ details.desc.orig > *:not(summary) { margin-bottom: 14px; }
    and the odd link in a muted line were colour alone. */
 .crumb a, .foot-legal a, .muted a, .hours a { text-decoration: underline; }
 .crumb a:hover, .foot-legal a:hover, .muted a:hover { text-decoration: none; }
+
+/* Order hand-off panel: shown when the order could not be posted to the shop, so the
+   customer can still send it by Viber, WhatsApp, e-mail, phone or clipboard. See
+   handoff() in templates/cart.html. */
+.ordertext {
+  width: 100%;
+  margin: 6px 0 12px;
+  font: inherit;
+  font-size: .86rem;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+}
+.handoff-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.handoff-acts .btn { flex: 1 1 auto; text-align: center; white-space: nowrap; }
+/* Each channel in its own colour, so the one the customer already uses is the one they
+   see first rather than a row of identical buttons. */
+.handoff-acts [data-chat="viber"] { background: #7360f2; border-color: #7360f2; }
+.handoff-acts [data-chat="whatsapp"] { background: #1ebe5d; border-color: #1ebe5d; }
+@media (max-width: 480px) {
+  .handoff-acts .btn { flex: 1 1 100%; }
+}

@@ -199,6 +199,91 @@
       '&body=' + encodeURIComponent(body);
   };
 
+  /* Order hand-off channels.
+
+     This is a request for quotation, not a checkout, so the order has to reach the shop
+     some other way. /api/submit emails it when RESEND_API_KEY and FORM_TO are set; when
+     they are not it answers 501 and the only route left was location.href = 'mailto:'.
+     On a phone with no mail account that does nothing at all, and the page still told
+     the customer their mail app had opened -- so the order was simply lost.
+
+     Viber and WhatsApp take the whole order as prefilled text in one tap, which is how
+     trade orders actually move in Moldova. Each one appears only once its number is set
+     in data/pages.json, so an unanswered channel is never offered. */
+  S.chats = function (body) {
+    var c = S.contact();
+    var out = [];
+    var msg = encodeURIComponent(body);
+    if (c.viber) {
+      // Viber cannot carry the text, so it is copied for pasting into the chat.
+      out.push({ kind: 'viber', url: 'viber://chat?number=' + encodeURIComponent(c.viber),
+                 label: S.t('cart.viber'), paste: true });
+    }
+    if (c.whatsapp) {
+      out.push({ kind: 'whatsapp', label: S.t('cart.whatsapp'),
+                 url: 'https://wa.me/' + String(c.whatsapp).replace(/[^0-9]/g, '') +
+                      '?text=' + msg });
+    }
+    return out;
+  };
+
+  /* Hand an undeliverable submission back to the customer in a form they can send.
+
+     Both the basket and the contact form post to /api/submit. When it answers 501 --
+     which it does whenever no delivery is configured -- the old code fired a mailto: at
+     the browser and then told the customer it had worked. On a phone with no mail
+     account nothing happens at all, so the message was lost and the customer was shown
+     a success notice anyway. Nothing here claims success: it shows the text, and every
+     way of sending it that this shop actually has. */
+  S.handoff = function (mount, labels, subject, body) {
+    var c = S.contact();
+    var chats = S.chats(body);
+    var id = 'ho' + Math.random().toString(36).slice(2, 8);
+
+    mount.innerHTML =
+      '<div class="note"><strong>' + S.esc(labels.head) + '</strong>' +
+      '<p>' + S.esc(labels.intro) + '</p>' +
+      '<label class="small muted" for="' + id + '">' + S.esc(labels.label) + '</label>' +
+      '<textarea id="' + id + '" class="ordertext" rows="9" readonly></textarea>' +
+      '<div class="handoff-acts">' +
+        chats.map(function (ch) {
+          return '<a class="btn" data-chat="' + ch.kind + '"' +
+                 (ch.paste ? ' data-paste="1"' : '') +
+                 ' href="' + S.esc(ch.url) + '">' + S.esc(ch.label) + '</a>';
+        }).join('') +
+        '<a class="btn' + (chats.length ? ' ghost' : '') + '" href="' +
+          S.esc(S.mailto(subject, body)) + '">' + S.esc(S.t('cart.byEmail')) + '</a>' +
+        '<a class="btn ghost" href="tel:' + S.esc(c.phone2_href || c.phone_href) + '">' +
+          S.esc(S.t('cart.call', { p: c.phone2 || c.phone })) + '</a>' +
+        '<button type="button" class="btn ghost" data-copy>' + S.esc(S.t('cart.copy')) +
+        '</button>' +
+      '</div>' +
+      '<p class="small muted" data-note>' + S.esc(labels.keep || '') + '</p></div>';
+
+    // Assigned, never interpolated: this is whatever the customer typed.
+    var ta = document.getElementById(id);
+    ta.value = body;
+
+    function copy() {
+      ta.select();
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (e) { /* older browser */ }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(body).catch(function () { /* already selected */ });
+        done = true;
+      }
+      if (done) mount.querySelector('[data-note]').textContent = S.t('cart.copied');
+    }
+    mount.querySelector('[data-copy]').addEventListener('click', copy);
+    // Viber carries no prefilled text, so put the message on the clipboard on the way.
+    mount.querySelectorAll('[data-paste]').forEach(function (a) {
+      a.addEventListener('click', copy);
+    });
+
+    mount.hidden = false;
+    mount.scrollIntoView({ block: 'nearest' });
+  };
+
   S.byHandle = function (handle) {
     if (!S.catalogue) return null;
     return S.catalogue.products.filter(function (p) { return p.handle === handle; })[0];

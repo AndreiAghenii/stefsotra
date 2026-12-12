@@ -49,6 +49,9 @@
       <button class="btn" type="submit" id="submit" style="width:100%" data-t="cart.submit">&nbsp;</button>
       <p class="small muted" id="orEmail" style="margin-top:10px;text-align:center"></p>
       <p class="small muted" id="orCall" style="margin-top:4px;text-align:center"></p>
+      <!-- Filled by handoff() when the order could not be posted to the shop, so the
+           customer is always left with a way to send it. -->
+      <div id="handoff" hidden></div>
     </form>
   </div>
 </div></main>
@@ -72,7 +75,7 @@ S.load(['catalogue']).then(function () {
   }
   document.getElementById('mailLink').addEventListener('click', function (e) {
     e.preventDefault();
-    sendByEmail();
+    handoff();
   });
 }).catch(S.fail);
 
@@ -163,13 +166,18 @@ function orderText() {
   ].join('\n');
 }
 
-function sendByEmail() {
-  location.href = S.mailto('Comandă Stefsotra — ' + document.getElementById('totalField').value,
-                           orderText());
-  var err = document.getElementById('err');
-  err.style.color = 'var(--ink-2)';
-  err.textContent = S.t('cart.mailOpened');
-  err.hidden = false;
+/* The order could not be posted to the shop -- /api/submit has no delivery configured,
+   or it is broken, or the customer is offline. Hand the order back ready to send rather
+   than firing a mailto: at a phone that may have no mail account. The basket is
+   deliberately NOT cleared: nothing is confirmed, so nothing may be thrown away. */
+function handoff() {
+  S.handoff(document.getElementById('handoff'), {
+    head: S.t('cart.handoffH'),
+    intro: S.t('cart.handoffP'),
+    label: S.t('cart.orderLabel'),
+    keep: S.t('cart.handoffKeep')
+  }, S.t('cart.h1') + ' \u2014 ' + document.getElementById('totalField').value, orderText());
+  document.getElementById('err').hidden = true;
 }
 
 function submit(e) {
@@ -205,9 +213,9 @@ function submit(e) {
   }).catch(function () {
     // /api/submit only exists on a deployed site, so this is the expected path when
     // testing locally -- and the safety net if delivery is ever unconfigured or broken.
-    // The order must not be lost either way, so it goes to the shop by mail instead.
+    // The order must not be lost either way, so hand it back ready to send.
     btn.disabled = false; btn.textContent = S.t('cart.submit');
-    sendByEmail();
+    handoff();
   });
 }
 </script>
