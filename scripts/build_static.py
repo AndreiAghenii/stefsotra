@@ -1720,8 +1720,8 @@ def build_product(lang, p):
                    ('<i>%s %s</i>' % (e(t(lang, 'prod.sku')), e(v['sku']))) if v.get('sku') else '')
                 for v in p['variants']))
 
-    related = [x for x in CAT['products']
-               if x['handle'] != p['handle'] and x['category'] == p['category']][:5]
+    goes_with = accessories_for(p)
+    related = similar_for(p, exclude={x['handle'] for x in goes_with})
 
     body = (
         '<div class="wrap">' +
@@ -1780,6 +1780,9 @@ def build_product(lang, p):
             if not p.get('body_' + lang) and body_lang(p) != lang else '',
             desc_html(lang, p)) if p['body_html'] else '') +
         review_block(lang, p) +
+        ('<section style="margin-top:40px"><h2>%s</h2><div class="grid">%s</div></section>'
+         % (e(t(lang, 'prod.goesWith')), ''.join(tile(lang, x) for x in goes_with))
+         if goes_with else '') +
         ('<section style="margin-top:40px"><h2>%s</h2><div class="grid">%s</div></section>'
          % (e(t(lang, 'prod.related')), ''.join(tile(lang, x) for x in related)) if related else '') +
         '</div>')
@@ -2221,6 +2224,86 @@ def fold(s):
     return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
 
 
+def _by_handle(h):
+    return next((x for x in CAT['products'] if x['handle'] == h), None)
+
+
+# The part a customer forgets. Every coupling family is sold with its own gasket, and a
+# hose is useless without something to clamp it -- but they live in different categories,
+# so "similar products" could never show them. Keyed on the canonical English handles,
+# which are stable; the tags are not (camlock-gasket carries no `gasket` tag at all).
+GASKETS = {'camlock': 'camlock-gasket', 'storz': 'storz-gasket',
+           'guillemin': 'guillemin-gasket', 'bauer': 'bauer-gasket',
+           'tw-coupling': 'tw-coupling-gasket'}
+UNIVERSAL_GASKET = 'universal-gasket'
+HOSE_EXTRAS = ['hose-clamps', 'heavy-duty-clamp', 'hose-head']
+
+
+def check_accessory_handles():
+    """Fail the build if a pairing points at a product that is gone.
+
+    Silently dropping the section would be worse: nobody would notice the shop had
+    stopped offering the gasket with the coupling.
+    """
+    want = set(GASKETS.values()) | {UNIVERSAL_GASKET} | set(HOSE_EXTRAS)
+    missing = sorted(w for w in want if not _by_handle(w))
+    if missing:
+        raise SystemExit('build_static.py: accessory handle(s) not in the catalogue: '
+                         + ', '.join(missing))
+
+
+def accessories_for(p):
+    """What genuinely goes with this product, across category boundaries."""
+    h, cat, out = p['handle'], p['category'], []
+    is_gasket = h in set(GASKETS.values()) or h == UNIVERSAL_GASKET
+
+    if is_gasket:
+        # Looking at a gasket: show what it seals, not more gaskets.
+        out = [x for x in CAT['products']
+               if x['category'] == cat and x['handle'] != h][:4]
+    elif p['group'] == 'couplings':
+        for cand in (GASKETS.get(cat), UNIVERSAL_GASKET):
+            x = _by_handle(cand) if cand else None
+            if x and x['handle'] != h and x not in out:
+                out.append(x)
+    elif p['group'] == 'hoses':
+        for cand in HOSE_EXTRAS:
+            x = _by_handle(cand)
+            if x and x['handle'] != h and x not in out:
+                out.append(x)
+    return out[:4]
+
+
+def similar_for(p, exclude=()):
+    """Neighbours inside the category, starting from this product and wrapping round.
+
+    Taking the first five in catalogue order showed the same five on all nineteen
+    Camlock pages, which is five internal links the whole category shares and nothing a
+    customer had not already seen.
+    """
+    peers = [x for x in CAT['products'] if x['category'] == p['category']]
+    i = next((n for n, x in enumerate(peers) if x['handle'] == p['handle']), 0)
+    rotated = peers[i + 1:] + peers[:i]
+
+    # Top up from the group where the category is thin. Clamps are a category of two, so
+    # that page offered a single neighbour, and shaft seals -- the only product in their
+    # category -- were linked to by nothing on the whole site.
+    if len(rotated) < 5:
+        have = {x['handle'] for x in rotated} | {p['handle']}
+        rotated += [x for x in CAT['products']
+                    if x['group'] == p['group'] and x['handle'] not in have]
+
+    seen, out = set(), []
+    for x in rotated:
+        if x['handle'] in exclude or x['handle'] in seen or x['handle'] == p['handle']:
+            continue
+        seen.add(x['handle'])
+        out.append(x)
+        if len(out) == 5:
+            break
+    return out
+
+
 def search_key(p):
     """Everything one product can be searched by, folded and de-duplicated.
 
@@ -2456,6 +2539,10 @@ def write_vercel_json(rules):
 
 
 def main():
+    # Check the cross-category pairings before anything is written, so a renamed or
+    # withdrawn accessory stops the build rather than quietly emptying the section.
+    check_accessory_handles()
+
     # Wipe previously generated trees so a removed product cannot linger as a live URL.
     for d in ('p', 'c', 'g', 'ru', 'en', 'about', 'delivery', 'partners', 'returns',
               'warranty', 'contact'):

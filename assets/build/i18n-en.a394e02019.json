@@ -46,6 +46,7 @@
   "prod.spec": "Specification",
   "prod.variants": "Sizes available",
   "prod.related": "Related products",
+  "prod.goesWith": "Goes with this",
   "prod.add": "Add to cart",
   "prod.added": "Added",
   "prod.size": "Size",
