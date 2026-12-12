@@ -46,6 +46,7 @@
   "prod.spec": "Характеристики",
   "prod.variants": "Доступные размеры",
   "prod.related": "Похожие товары",
+  "prod.goesWith": "Подходит к этому товару",
   "prod.add": "В корзину",
   "prod.added": "Добавлено",
   "prod.size": "Размер",

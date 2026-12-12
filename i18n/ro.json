@@ -46,6 +46,7 @@
   "prod.spec": "Specificație",
   "prod.variants": "Dimensiuni disponibile",
   "prod.related": "Produse similare",
+  "prod.goesWith": "Se potrivește cu acest produs",
   "prod.add": "Adaugă în coș",
   "prod.added": "Adăugat",
   "prod.size": "Dimensiune",
