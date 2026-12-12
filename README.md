@@ -357,15 +357,61 @@ The key stays server-side in `api/assistant.js`. The assistant is given
 rendered from our own catalogue rather than from its text, so it cannot show an invented
 price.
 
+## Receiving orders
+
+`api/submit.js` takes the basket, the contact form and the review form. It needs
+somewhere to deliver them, and **until it has one it answers 501** — which is the state
+the live site is in right now.
+
+Nothing is lost while it is unconfigured: the page hands the submission straight back to
+the customer with the full text, a copy button, a `mailto:` link and a `tel:` link, and
+the basket is deliberately not cleared. But the customer has to take that last step
+themselves, so an order only arrives if they bother. Configure delivery and it lands in
+an inbox on its own.
+
+Fastest route, about five minutes, no domain setup:
+
+1. Sign up at <https://resend.com> with the address the orders should go to. The free
+   sender `onboarding@resend.dev` only delivers to the address that owns the Resend
+   account, so use the real one — that is what saves you verifying a domain.
+2. Create an API key there.
+3. In Vercel → the `stefsotra` project → Settings → Environment Variables, add both:
+
+   | Name | Value |
+   |---|---|
+   | `RESEND_API_KEY` | the key from step 2 |
+   | `FORM_TO` | `you@example.com` — where orders should arrive |
+
+4. Redeploy. Serverless functions read environment variables at boot, so the running
+   deployment will not pick them up on its own.
+5. Check it: place a test order on the site. A 501 in the browser console means the
+   variables have not reached the function yet.
+
+Sending from your own domain instead needs the domain verified with Resend; set
+`FORM_FROM` once it is. `FORM_WEBHOOK_URL` is the alternative to e-mail entirely — the
+submission is POSTed to it as JSON, for a sheet or whatever else.
+
+Do not put the destination address in this repository: it is public, and an address in
+a public repo gets harvested. It belongs in the Vercel variable.
+
+### Viber and WhatsApp
+
+The basket can offer the order as a prefilled Viber or WhatsApp message, which needs no
+key at all. Both are off: set `viber` and/or `whatsapp` in `data/pages.json` →
+`_contact` to a number in international form (`+37369127212`) and rebuild. Only set one
+if that line is actually answered on that app — a button to a channel nobody reads is
+worse than no button.
+
 ## Before this goes live
 
 - **Street address** — see above. One line in `data/pages.json`, then rebuild.
 - **Reviews.** `data/reviews.json` ships empty on purpose. Star ratings here show real
   customer reviews and nothing else: publishing invented ones is illegal in the EU under
   the Omnibus Directive and prohibited under Moldovan consumer-protection law, and Google's
-  structured-data policy treats fake review markup as spam. The form is live; read
-  submissions in Netlify → Forms → `product-review`, paste the ones you want to publish
-  into that file, and rebuild.
+  structured-data policy treats fake review markup as spam. The form is live; it posts to
+  `api/submit.js` like the others (see **Receiving orders**), so review submissions reach
+  whatever that delivers to. Paste the ones you want to publish into that file and
+  rebuild.
 - **Product descriptions** are still whatever Shopify holds — mostly English, the camlock
   copy Russian. The interface is fully translated; the descriptions are not. This is the
   biggest remaining SEO gap: a Romanian description on a Romanian page ranks for Romanian
